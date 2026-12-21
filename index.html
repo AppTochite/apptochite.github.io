@@ -391,7 +391,7 @@
         <div class="card">
           <h3>🤖 Android</h3>
           <div class="steps">
-            <div class="step"><p><a href="https://github.com/fiscalagent/AppTochite/releases/latest/download/app-release.apk">Скачайте приложение</a> — файл <b>app-release.apk</b> загрузится в «Загрузки».</p></div>
+            <div class="step"><p><a href="https://github.com/fiscalagent/AppTochite/releases/latest/download/app-release.apk">Скачайте приложение<span data-android-version></span></a> — файл <b>app-release.apk</b> загрузится в «Загрузки».</p></div>
             <div class="step"><p>Откройте скачанный файл. Android предупредит об источнике — нажмите <b>«Настройки»</b> и включите <b>«Разрешить установку из этого источника»</b>.</p></div>
             <div class="step"><p>Вернитесь назад и нажмите <b>«Установить»</b>.</p></div>
             <div class="step"><p>Готово — AppTochite появится среди приложений, работает офлайн и сам сообщает об обновлениях.</p></div>
@@ -426,7 +426,7 @@
   <div class="wrap foot-row">
     <div>© 2026 AppTochite</div>
     <div class="foot-links">
-      <a href="https://github.com/fiscalagent/AppTochite/releases/latest/download/app-release.apk">Скачать для Android (Бета)</a>
+      <a href="https://github.com/fiscalagent/AppTochite/releases/latest/download/app-release.apk">Скачать для Android (Бета)<span data-android-version></span></a>
       <a href="https://fiscalagent.github.io/AppTochite/">Открыть в браузере</a>
       <a href="https://fiscalagent.github.io/AppTochite/guide.html">Инструкция</a>
       <a href="https://t.me/AppTochite">Telegram-группа</a>
@@ -434,5 +434,24 @@
   </div>
 </footer>
 
+<script>
+  async function showAndroidVersion() {
+    try {
+      const response = await fetch('https://api.github.com/repos/fiscalagent/AppTochite/releases/latest', {
+        credentials: 'omit'
+      });
+      if (!response.ok) return;
+      const release = await response.json();
+      if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
+      if (!release.assets?.some(asset => asset.name === 'app-release.apk' && asset.state === 'uploaded')) return;
+      document.querySelectorAll('[data-android-version]').forEach(label => {
+        label.textContent = ' · ' + release.tag_name;
+      });
+    } catch {
+      // Ссылка доступна и без ответа GitHub.
+    }
+  }
+  showAndroidVersion();
+</script>
 </body>
 </html>
